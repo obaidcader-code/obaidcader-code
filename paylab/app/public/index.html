@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PayLab · Sandbox checkout</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <h1 class="brand"><span class="brand__logo" aria-hidden="true">◆</span> PayLab</h1>
+      <p class="tagline">A sandbox checkout built to be tested. No real money moves.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section id="shop" class="panel" aria-labelledby="shop-heading">
+      <h2 id="shop-heading">Shop</h2>
+      <ul class="products" data-testid="product-list" aria-busy="true"></ul>
+    </section>
+
+    <div class="side">
+      <section id="summary" class="panel" aria-labelledby="summary-heading">
+        <div class="panel__head">
+          <h2 id="summary-heading">Order summary</h2>
+          <div class="currency">
+            <label for="currency">Currency</label>
+            <select id="currency" name="currency"></select>
+          </div>
+        </div>
+
+        <p class="empty" data-testid="empty-cart">Your cart is empty. Add something from the shop.</p>
+        <ul class="lines" data-testid="order-lines"></ul>
+
+        <form id="promo-form" class="promo" novalidate>
+          <label for="promo-code">Promo code</label>
+          <div class="inline">
+            <input id="promo-code" name="promoCode" autocomplete="off" spellcheck="false" aria-describedby="promo-message">
+            <button type="submit" class="button button--secondary">Apply</button>
+          </div>
+          <p id="promo-message" class="message" data-testid="promo-message" aria-live="polite"></p>
+        </form>
+
+        <dl class="totals">
+          <div><dt>Subtotal</dt><dd data-testid="subtotal">–</dd></div>
+          <div data-testid="discount-row" hidden><dt>Discount</dt><dd data-testid="discount"></dd></div>
+          <div class="totals__grand"><dt>Total</dt><dd data-testid="total">–</dd></div>
+        </dl>
+      </section>
+
+      <section id="payment" class="panel" aria-labelledby="payment-heading">
+        <h2 id="payment-heading">Payment</h2>
+        <form id="payment-form" novalidate>
+          <fieldset class="methods">
+            <legend>Payment method</legend>
+            <label class="method"><input type="radio" name="method" value="card" checked> Card</label>
+            <label class="method"><input type="radio" name="method" value="applepay"> Apple Pay</label>
+            <label class="method"><input type="radio" name="method" value="samsungpay"> Samsung Pay</label>
+          </fieldset>
+
+          <div id="card-fields" class="card-fields">
+            <div class="field">
+              <label for="card-name">Name on card</label>
+              <input id="card-name" name="name" autocomplete="cc-name" aria-describedby="error-name">
+              <p id="error-name" class="field-error" data-testid="error-name"></p>
+            </div>
+            <div class="field">
+              <label for="card-number">Card number</label>
+              <div class="with-badge">
+                <input id="card-number" name="number" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" aria-describedby="error-number card-brand">
+                <span id="card-brand" class="brand-badge" data-testid="card-brand" aria-live="polite"></span>
+              </div>
+              <p id="error-number" class="field-error" data-testid="error-number"></p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="card-expiry">Expiry date</label>
+                <input id="card-expiry" name="expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" aria-describedby="error-expiry">
+                <p id="error-expiry" class="field-error" data-testid="error-expiry"></p>
+              </div>
+              <div class="field">
+                <label for="card-cvc">Security code (CVC)</label>
+                <input id="card-cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" aria-describedby="error-cvc">
+                <p id="error-cvc" class="field-error" data-testid="error-cvc"></p>
+              </div>
+            </div>
+          </div>
+
+          <p id="form-error" class="form-error" data-testid="form-error" role="alert"></p>
+          <button id="pay-button" type="submit" class="button button--primary" data-testid="pay-button" disabled>Pay</button>
+        </form>
+
+        <details class="test-cards">
+          <summary>Test cards</summary>
+          <p>Use any name, any future expiry date and any 3-digit CVC (4 digits for Amex).</p>
+          <table>
+            <thead><tr><th scope="col">Card number</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><td><code>4242 4242 4242 4242</code></td><td>Visa, succeeds</td></tr>
+              <tr><td><code>5555 5555 5555 4444</code></td><td>Mastercard, succeeds</td></tr>
+              <tr><td><code>3782 822463 10005</code></td><td>Amex, succeeds</td></tr>
+              <tr><td><code>4000 0000 0000 0002</code></td><td>Declined</td></tr>
+              <tr><td><code>4000 0000 0000 9995</code></td><td>Insufficient funds</td></tr>
+              <tr><td><code>4000 0000 0000 0127</code></td><td>Incorrect CVC</td></tr>
+            </tbody>
+          </table>
+          <p>Promo codes: <code>SAVE10</code> (10% off) and <code>SUMMER24</code> (expired).</p>
+        </details>
+      </section>
+
+      <section id="result" class="panel result" data-testid="result" aria-labelledby="result-heading" hidden>
+        <h2 id="result-heading" tabindex="-1"></h2>
+        <p id="result-message" class="result__message"></p>
+        <dl class="details">
+          <div><dt>Payment ID</dt><dd data-testid="payment-id"></dd></div>
+          <div><dt>Amount</dt><dd data-testid="payment-amount"></dd></div>
+          <div><dt>Paid with</dt><dd data-testid="payment-method"></dd></div>
+          <div><dt>Status</dt><dd data-testid="payment-status"></dd></div>
+        </dl>
+        <p id="refund-message" class="message" data-testid="refund-message" aria-live="polite"></p>
+        <div class="actions">
+          <button id="refund-button" type="button" class="button button--secondary">Refund in full</button>
+          <button id="retry-button" type="button" class="button button--primary">Try again</button>
+          <button id="new-order-button" type="button" class="button button--primary">Start a new order</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Built by Obaidullah Cader as a QA portfolio project.
+  </footer>
+</body>
+</html>
